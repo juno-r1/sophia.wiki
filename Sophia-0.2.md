@@ -126,7 +126,7 @@ Arithmetic brackets are written with parentheses and indicate precedence of oper
 (1 + 2) // Arithmetic brackets
 ```
 
-#### 3.1.3.2 Sequence definition
+#### 3.1.3.2. Sequence definition
 
 A sequence definition is written inside square brackets. Values in a sequence definition are separated by commas. If the the use of the colon operator to define key-value pairs is detected, a record is created; otherwise, a list is created.
 
@@ -135,7 +135,7 @@ A sequence definition is written inside square brackets. Values in a sequence de
 [‘a’: 1, ‘b’: 2, ‘c’: 3] // Record definition
 ```
 
-#### 3.1.3.3 Meta-statement
+#### 3.1.3.3. Meta-statement
 
 The meta-statement is Sophia’s primary tool for meta-programming. It is written inside braces; the expression inside the braces must evaluate to a string. When the interpreter encounters a meta-statement, it attempts to parse the string as a valid statement and execute it accordingly.
 
@@ -152,11 +152,11 @@ str pi: '3.14' // Macro
 {pi} // 3.14
 ```
 
-## 3.2 Operators
+## 3.2. Operators
 
 Operators are routines that perform an operation on one or two operands. They are convenient in that they can be called using operator notation instead of using function call syntax. As with all routines, operators specify the types of their operands and the type of their return value. If any of these type checks fail, an error is thrown.
 
-### 3.2.1 Arithmetic operators
+### 3.2.1. Arithmetic operators
 
 Arithmetic operators are valid for operands of type `number`. The return value of an arithmetic operator is automatically internally cast to an appropriate concrete subtype of `number`, attempting to match the type of the operands from left to right, but the actual return type of the operator is still `number`.
 
@@ -177,7 +177,7 @@ The built-in arithmetic operators follow below:
 | `x ^ y` | Exponentiation | `number` | `number`, `number` |
 | `x % y` | Modulo | `number` | `number`, `number` (non-zero) |
 
-### 3.2.2 Comparison operators
+### 3.2.2. Comparison operators
 
 Comparison operators have return type `boolean`. The equality and inequality operators have operand types `untyped`; the others have operand types `number`. Equality and inequality are evaluated purely by identity of binary data; two names of different types can be equal if they evaluate to identical values.
 
@@ -218,7 +218,7 @@ The built-in sequence operators follow below:
 | Syntax | Operator | Return type | Operand types |
 |---|---|---|---|
 | `x & y` | Intersection | `sequence` | `sequence`, `sequence` |
-| `x | y` | Union | `sequence` | `sequence`, `sequence` |
+| `x \| y` | Union | `sequence` | `sequence`, `sequence` |
 | `x in y` | Membership | `boolean` | `untyped`, `sequence` |
 
 ### 3.2.5. Special operators
@@ -246,7 +246,7 @@ a[x] // Returns the element at index i
 a[x:y:z] // Returns a sequence of the same type of every zth element from x to y inclusive
 ```
 
-### 3.2.7 Function calls
+### 3.2.7. Function calls
 
 A function call calls a function with 0 or more arguments. Arguments are comma-separated. The number of arguments provided must be the same as the number of parameters associated with the function. Some built-in functions are currently able to take a variable number of arguments; user-defined functions must take a list of arguments to achieve the same effect.
 
@@ -277,7 +277,7 @@ The precedence of operators is given below, from highest (strongest binding) to 
 | `^` | Exponentiation |
 | `* / %` | Multiplication, division, modulo |
 | `+ -` | Addition, subtraction |
-| `& |` | Intersection, union |
+| `& \|` | Intersection, union |
 | `< > <= >=` | Comparison operators |
 | `= != in` | Equality, inequality, membership |
 | `xor` | Logical inequality |
