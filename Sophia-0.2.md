@@ -614,7 +614,7 @@ Module type. Values of this type are valid targets for the link statement.
 
 `type (routine)`
 
-Type type. Values of this type are valid targets for type checking and can bind type operations. This is the type of all built-in types and all user-defined types.
+Type type. Values of this type are valid targets for type checking and can define type operations. This is the type of all built-in types and all user-defined types.
 
 `operator (routine)`
 
