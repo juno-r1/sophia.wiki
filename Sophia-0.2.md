@@ -283,9 +283,9 @@ int a: x(1) + 2 // Blocks immediately; executes synchronously
 
 Sophia does not currently implement tail call optimisation due to the added complexity of asynchronicity in implementation.
 
-#### 3.2.7.1 Type operation calls
+#### 3.2.7.1. Type operation calls
 
-Type operations are functions that are applied to a name of a given type. The value bound to the specified name is always passed in as the first argument of the type operation; they are therefore called with dot notation, as such:
+Type operations are functions that are applied to a value of a given type. The value bound to the specified name is always passed in as the first argument of the type operation; they are therefore called with dot notation, as such:
 
 ```
 list a: [1, 2, 3]
@@ -302,17 +302,17 @@ The bind operator `<-` binds a future to a name, where it is known as a "bound r
 
 The bind operator constitutes an expression, which allows it to be used in assert statements.
 
-#### 3.2.8.2 Send operator
+#### 3.2.8.2. Send operator
 
 The send operator `->` sends a message to a bound routine. A routine has a message queue that it can receive data from - in Sophia, this is done using the following operator. So long as a bound routine's name is known, a message can be sent to it regardless of whether it is in scope or not. A message can consist of any value *or* `null`.
 
-#### 3.2.8.3 Receive operator
+#### 3.2.8.3. Receive operator
 
 The receive operator `*` reads a message from the current routine's message queue and binds it to a name. If there are no messages in the queue, the routine blocks until a message is received.
 
 Unlike assignment, the receive operator constitutes an expression, which allows it to be used in assert statements.
 
-#### 3.2.8.4 Use of operators
+#### 3.2.8.4. Use of operators
 
 The use of the routine operators is best understood together, since they are most useful when they are used together.
 
