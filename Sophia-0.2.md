@@ -74,6 +74,7 @@ An identifier that is a reserved keyword will automatically be interpreted as se
 | `if while for else assert constraint return link` | Statement-identifying keywords |
 | `is extends` | Joining keywords |
 | `continue break` | Control flow keywords |
+| `not and or xor in` | Lexical operators |
 | `true false null` | Value keywords |
 | | Built-in names |
 
