@@ -292,6 +292,8 @@ list a: [1, 2, 3]
 print(a.length()) // Prints 3
 ```
 
+A name can access the type operations of its bound type and all of its supertypes.
+
 ### 3.2.8. Routine operators
 
 The routine operators operate on active routines. Using these three operators is key to utilising Sophia to its greatest extent. The interaction and mutation of routines and their namespaces can be used to implement mutable data structures to the user's requirements and create highly modular networks of actors.
@@ -571,3 +573,95 @@ constraint:
     x > 1
     x in y
 ```
+
+# 6. Standard library
+
+This section describes Sophia's standard library. Sophia's base functionality is derived entirely from its built-in types, their type operations, and a few built-in functions that make calls to the underlying architecture. Sophia's built-in operators are not described in this section because they have already been extensively described in 3.2.
+
+Functions are listed with their return type and the types of their (unnamed) parameters. If a function returns `null`, its return type is listed as `null`. Types are listed with their supertype and alias, if one exists.
+
+## 6.1. Built-in functions
+
+`null print (untyped, ..., untyped)`
+
+Converts all arguments to strings, then writes the strings to standard output separated by spaces and followed by a newline.
+
+`string input (string)`
+
+Writes a string to standard output, reads the user's input from standard input, and returns the input as a string.
+
+`null error (string)`
+
+Invokes the error protocol for the enclosing routine. The optional string argument is an error message that can be written to standard output.
+
+## 6.2. Built-in types
+
+`untyped`
+
+Base type and the default type that is assumed when a name is bound without a specified type. It has no constraints and only type operations for raw binary values.
+
+`process (untyped)`
+
+The type of a bound routine. Values of this type are valid targets for routine operators.
+
+`routine (untyped)`
+
+The type of all routines. Values of this type can have routines instanced from them.
+
+`module (routine)`
+
+Module type. Values of this type are valid targets for the link statement.
+
+`type (routine)`
+
+Type type. Values of this type are valid targets for type checking and can bind type operations. This is the type of all built-in types and all user-defined types.
+
+`operator (routine)`
+
+Operator type. Values of this type can be called using operator syntax.
+
+`function (routine)`
+
+Function type. Values of this type can be called using function call syntax.
+
+`value (untyped)`
+
+Value type. This type represents singular data elements.
+
+`boolean (value, alias: bool)`
+
+Boolean type. Values of this type are valid operands for logical operators.
+
+Sophia has no concept of "truthiness" - conditional statements and logical operators *must* take Booleans or expressions that evaluate to Booleans. Booleans are not interoperable with numbers; conversion is required to use one as the other. This type does not include `null`.
+
+`number (value)`
+
+Number type. Values of this type are valid operands for arithmetic operators. Operators that return values of this type implement a data type of one of this type's subtypes.
+
+`integer (number, alias: int)`
+
+Integer type. This type represents the set of integers from negative to positive infinity.
+
+`float (number)`
+
+Float type. This type represents the set of floating-point numbers as defined by IEEE-754.
+
+`real (number)`
+
+Real type. This type represents the set of rational numbers from negative to positive infinity. The representation of irrational numbers poses some problems, computationally speaking, so this name remains inaccurate for the foreseeable future.
+
+`sequence (untyped)`
+
+Sequence type. This type represents sequence data structures. Sequences contain a non-negative number of values. Sequences support subscription, slicing, and iteration.
+
+`string (sequence, alias: str)`
+
+String type. This type represents strings as a sequence of values of Unicode code points. The values themselves are not directly accessible; accessing a single character in a string using subscription instead yields another string of length 1.
+
+`list (sequence)`
+
+List type. This list represents the list data structure, though because of the immutability of values in Sophia, lists are functionally arrays of variable type.
+
+`record (sequence)`
+
+Record type. This type represents the record data structure. Records are ordered by order of insertion. Slicing a record returns another record composed of the nth entries in the original. Iterating over a record yields its keys but not its values.
