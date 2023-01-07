@@ -599,7 +599,7 @@ Writes a string to standard output, reads the user's input from standard input, 
 
 `null error (string)`
 
-Invokes the error protocol for the enclosing routine. The optional string argument is an error message that can be written to standard output.
+Invokes the error protocol for the current routine. The optional string argument is an error message that can be written to standard error.
 
 ## 6.2. Built-in types
 
