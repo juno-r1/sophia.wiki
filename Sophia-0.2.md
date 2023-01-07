@@ -86,7 +86,11 @@ Values are stored in name bindings. A name binding contains a name, a reference 
 
 All values are immutable. Existing values cannot be modified; instead, new values can be constructed using operations that operate on existing values and return new values. Once a value is bound to a name, it remains accessible until a different value is bound to the same name, and it remains in memory until the routine in which the name is bound is terminated.
 
-Many Sophia constructs are first-class values. Modules, types, operators, functions, and instances of active processes support all base operations. Note that certain operations, such as assignment of an operator, may require special syntax due to the parsing of operators.
+Many Sophia constructs are first-class values. Modules, types, operators, functions, and instances of active routines support all base operations. Note that certain operations, such as assignment of an operator, may require special syntax due to the parsing of operators.
+
+Bound routines can be made to function like mutable data structures by mutating their namespaces. However, they are still considered to be immutable for these reasons:
+* A routine's namespace cannot be directly mutated by other routines. A routine can only ever mutate its own namespace.
+* The routine itself cannot be mutated. A routine will always execute the code that it is an instance of. For example, a type cannot be made to suddenly be another type halfway through a type check.
 
 ## 2.2. Types
 
