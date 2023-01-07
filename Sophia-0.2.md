@@ -667,7 +667,7 @@ String type. This type represents strings as a sequence of values of Unicode cod
 
 `list (sequence)`
 
-List type. This list represents the list data structure, though because of the immutability of values in Sophia, lists are functionally arrays of variable type.
+List type. This type represents the list data structure, though because of the immutability of values in Sophia, lists are functionally arrays of variable type.
 
 `record (sequence)`
 
