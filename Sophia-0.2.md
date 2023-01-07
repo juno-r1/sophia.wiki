@@ -50,7 +50,7 @@ for i in 0:10:1:
 Here is the same program with indentation errors:
 
 ```
-for i in 0:11:1:
+for i in 0:10:1:
         if i % 2 = 0: // Cannot increase indent by more than 1
         print(fib(i)) // Expected indent after statement
     else:
