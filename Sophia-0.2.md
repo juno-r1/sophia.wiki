@@ -39,7 +39,7 @@ Indentation is a syntactic feature that determines the grouping of statements. I
 Some statements have a statement “body” associated with them; the body must be indented exactly one level more than the head statement. Below is an example of a correctly indented program.
 
 ```
-for i in 0:11:1:
+for i in 0:10:1:
     if i % 2 = 0:
         print(fib(i))
     else:
@@ -61,6 +61,21 @@ for i in 0:11:1:
 ### 1.1.4. Whitespace
 
 Spaces are used as whitespace that separates tokens. Tabs cannot be used for this purpose, since they are parsed as indicating indentation. Whitespace is not necessary before or after operators, parentheses, and some special characters; it is necessary in all other instances. Whitespace is necessary to separate unary and binary operators.
+
+## 1.2. Symbols
+
+Identifiers are composed of sequences of alphanumeric characters and the symbols `_` and `.`. Any other sequence of symbols other than `//` is parsed as an operator. For example, the sequence "a.b+c>=d" is parsed as `a.b + c >= d`.
+
+### 1.2.1. Reserved keywords
+
+An identifier that is a reserved keyword will automatically be interpreted as serving a special function, and cannot be used as a generic name. The reserved keywords are as follows:
+| Keyword | Type |
+|---|---|
+| `if while for else assert constraint return link` | Statement-identifying keywords |
+| `is extends` | Joining keywords |
+| `continue break` | Control flow keywords |
+| `true false null` | Value keywords |
+| | Built-in names |
 
 # 2. Data model
 
@@ -94,7 +109,7 @@ A value in this context refers to an atomic token that can be used as an operand
 
 ### 3.1.1. Literals
 
-Numbers and strings are interpreted as literals, and evaluate to the values they represent. Strings are written enclosed in single or double quotation marks. Literals are evaluated at parse time, and are initialised as specific types according to their format. For example, a number written with a decimal point will always initialise as `real`.
+Numbers, strings, and the keywords `true false null` are interpreted as literals, and evaluate to the values they represent. Strings are written enclosed in single or double quotation marks. Literals are evaluated at parse time, and are initialised as specific types according to their format. For example, a number written with a decimal point will always initialise as `real`.
 
 ```
 1 // Initialises an integer
@@ -267,6 +282,49 @@ int a: x(1) + 2 // Blocks immediately; executes synchronously
 
 Sophia does not currently implement tail call optimisation due to the added complexity of asynchronicity in implementation.
 
+#### 3.2.7.1 Type operation calls
+
+Type operations are functions that are applied to a name of a given type. The value bound to the specified name is always passed in as the first argument of the type operation; they are therefore called with dot notation, as such:
+
+```
+list a: [1, 2, 3]
+print(a.length()) // Prints 3
+```
+
+### 3.2.8. Routine operators
+
+The routine operators operate on active routines. Using these three operators is key to utilising Sophia to its greatest extent. The interaction and mutation of routines and their namespaces can be used to implement mutable data structures to the user's requirements and create highly modular networks of actors.
+
+#### 3.2.8.1. Bind operator
+
+The bind operator `<-` binds a future to a name, where it is known as a "bound routine" - as compared to an "unbound routine", which is an active process that cannot be referenced by name. This operator can be used to take advantage of the lazy evaluation of function calls and bind an instance of a function to a name. A bound routine's type describes the type of its return value, and *not* the type of the value itself, since attempting to evaluate a bound routine causes it to resolve to its return value.
+
+The bind operator constitutes an expression, which allows it to be used in assert statements.
+
+#### 3.2.8.2 Send operator
+
+The send operator `->` sends a message to a bound routine. A routine has a message queue that it can receive data from - in Sophia, this is done using the following operator. So long as a bound routine's name is known, a message can be sent to it regardless of whether it is in scope or not. A message can consist of any value *or* `null`.
+
+#### 3.2.8.3 Receive operator
+
+The receive operator `*` reads a message from the current routine's message queue and binds it to a name. If there are no messages in the queue, the routine blocks until a message is received.
+
+Unlike assignment, the receive operator constitutes an expression, which allows it to be used in assert statements.
+
+#### 3.2.8.4 Use of operators
+
+The use of the routine operators is best understood together, since they are most useful when they are used together.
+
+```
+int x ():
+
+    return *n + 1 // Receives a value and binds it to n
+
+a <- x() // Binds an instance of x to a
+1 -> a // Sends a value to routine a
+print(a) // Resolves a and prints its return value
+```
+
 ## 3.3. Operator precedence
 
 The precedence of operators is given below, from highest (strongest binding) to lowest (weakest binding). Operators in the same row have the same precedence and are parsed from left to right.
@@ -274,6 +332,7 @@ The precedence of operators is given below, from highest (strongest binding) to 
 | Operator | Name |
 |---|---|
 | `+ - not` | Unary operators |
+| | User-defined binary operators |
 | `^` | Exponentiation |
 | `* / %` | Multiplication, division, modulo |
 | `+ -` | Addition, subtraction |
@@ -283,3 +342,231 @@ The precedence of operators is given below, from highest (strongest binding) to 
 | `xor` | Logical inequality |
 | `and` | Logical intersection |
 | `or` | Logical union |
+| `->` | Send operator |
+| `<-` | Bind operator |
+| `:` | Colon operator |
+| `,` | Comma operator |
+| `() [] {}` | Parentheses |
+
+# 4. Simple statements
+
+## 4.1. Expressions
+
+Expressions are themselves statements. They do not have to be combined with other statements to affect a program's state. An expression that has no side effects, such as `null`, can be used as a no-op.
+
+```
+print('Hello, world!') // Expression with side effect
+null // No-op
+```
+
+## 4.2. Keywords
+
+Sophia has two keywords that constitute statements; both affect the control flow of loops. The `continue` keyword immediately skips the current iteration of an enclosing loop. The `break` keyword immediately ends an enclosing loop and executes the loop's else statement if it has one.
+
+```
+while true:
+    print(1) // Prints 1 forever
+    continue
+    print(2) // Never prints 2
+
+while true:
+    print(1) // Prints 1 once
+    break
+    print(2) // Never prints 2
+else:
+    print(3) // Prints 3
+```
+
+## 4.3. Assignment
+
+An assignment creates a name binding in the current namespace. A name binding binds a name to a value and a type.
+
+```
+a: 1 // Untyped assignment
+integer a: 1 // Typed assignment
+```
+
+If the specified name does not exist in the current namespace, a new binding is created. Otherwise, the existing binding is updated. If the name is reserved in the current namespace, an error is thrown.
+
+If the assignment is typed, the value is checked for that type and the binding is updated with both the new value and the new type. If the value is untyped, the value is checked for the type already bound to the name. If there was no existing binding, the value is checked for the type `untyped`.
+
+In order to change the type of a name to `untyped`, it must be explicitly typed as `untyped`.
+
+## 4.4. Return statement
+
+A return statement evaluates a given expression and immediately terminates the enclosing routine, yielding the evaluated value as its return value. The return value is checked for the return type of the routine.
+
+```
+int x ():
+
+    return 1 // Returns 1 and checks its type
+
+print(x()) // Prints 1 
+```
+
+Using a return statement in a type definition will make that type inaccessible when it is executed. This is not the expected behaviour for a type; only do this if this behaviour is useful.
+
+## 4.5. Link statement
+
+The link statement finds at least one named module and binds it to the current namespace.
+
+```
+link x, y, z // Links the modules "x.sophia", "y.sophia", "z.sophia"
+```
+
+When this statement is executed, the interpreter performs these steps for each specified name:
+* A file is found with the specified name and the file extension `.sophia`. If no such file exists, an error is thrown.
+* A new routine is created. The linked module is parsed and executed asynchronously.
+* When execution of the linked module ends, the routine remains active and bound to the current namespace. Any bindings created during execution of the linked module are accessible.
+
+Accessing the namespace of a linked module is not guaranteed to return the requested value, since the module may not have reached a point of execution where the requested binding exists. To mitigate this problem, the user may use an assert statement, or the user may make the linked module send the linking module a message to signal that it has finished execution. An example of this follows below:
+
+```
+// Module "main.sophia"
+link x // Links x.sophia
+assert *ready: // Blocks until safe to execute the following statement
+    print(x.a) // Prints 1
+```
+```
+// Module "x.sophia"
+a: 1 // Bind to namespace
+true -> main // Send ready message to main
+// Because x is linked and bound to main's namespace, the address "main" is accessible to x
+```
+
+Linked modules persist until the linking routine ends. The linking routine terminates all linked modules when it ends.
+
+# 5. Compound statements
+
+Compound statements consist of two parts. The first line of the statement is called the "head", which contains information specific to the statement. Head statements always end with colons. Every following line with a higher indentation level than the head is called the "body", and is executed after.
+
+## 5.1. If statement
+
+The if statement is a structure for conditional control. The head takes an expression that evaluates to `boolean`. If the expression is `false`, the body is passed and the next statement is executed. If the expression is `true`, the body is executed and all subsequent else statements are passed.
+
+```
+if false:
+    print(0) // Passed
+else if true:
+    print(1) // Prints 1
+else:
+    print(2) // Passed
+```
+
+## 5.2. While statement
+
+The while statement is a structure for conditional iteration. The head takes an expression that evaluates to `boolean`. If the expression is `false`, the body is passed and the next statement is executed. If the expression is `true`, the body is executed and all subsequent else statements are passed, unless `break` is invoked.
+
+```
+i: 0
+while i < 10:
+    print('!') // Prints ! 10 times
+    i: i + 1
+```
+
+## 5.3. For statement
+
+The for statement iterates over a sequence. The head takes a name - the loop index - and a name of type `sequence`. For every item in the sequence, the item is bound to the index and the body is executed. When every item in the sequence has been used, the index is unbound, the loop ends, and all subsequent else statements are passed, unless `break` is invoked.
+
+```
+list a: [1, 2, 3]
+for i in a:
+    print(i) // Prints 1, then 2, then 3
+```
+
+The loop index is not a reserved name. The user is free to rebind it, but the bound value will be lost at the start of the next iteration.
+
+## 5.4. Assertion
+
+An assertion is a structure that asserts the existence and type of a set of names. The head checks from left to right that the value bound to each specified name is not `null` and is of the specified type. If every check succeeds, the body is executed. If any check fails, the else statement (if present) is executed.
+
+```
+x: [1, 2, 3]
+assert list x, *y:
+    print(x.length()) // If y is not null, prints 3
+else:
+    print('!') // If y is null, prints !
+```
+
+Since routines that end unexpectedly or end without explicitly returning return `null`, the use of an assertion on a bound routine can implement the supervisor pattern for the current routine.
+
+## 5.5. Function definition
+
+A function definition defines a user-defined function.
+
+The head of the function definition defines the function's name, its return type, and the name and type of each of its parameters. The name of the function may be any unreserved name. The body of the function definition is executed when the function is called, but not during definition.
+
+When a function definition is executed, a new routine is created. The parameters are reserved names in the routine's namespace. The passed arguments are checked for type and bound to the routine's namespace.
+
+The syntax of a function definition is as follows. Routine definitions are conventionally spaced with empty lines for clarity.
+
+```
+int x (int y, int z):
+
+    return y + z
+
+print(x(1, 2)) // Prints 3
+```
+
+## 5.6. Operator definition
+
+An operator definition defines a user-defined operator.
+
+An operator definition functions identically to a function definition, with the exception that its name must be any unreserved operator.
+
+```
+int ++ (int x):
+
+    return x + 1
+
+a: 1
+print(++a) // Prints 2
+```
+
+## 5.7. Type definition
+
+A type definition defines a user-defined type.
+
+The head of the type definition defines the type's name and its supertype, if specified; otherwise, the type extends `untyped`. The name of the type may be any unreserved name. The body of the type definition is executed during definition, and also whenever a value is checked for its type.
+
+When a type definition is executed, it creates a type routine and binds it to the type's name. Any function defined in the type definition whose first parameter is the type's name is bound to the type as a type operation. When initial execution has ended, the routine resets to its initial point of execution, but with a persistent namespace. Whenever a value is checked against the type, it is bound in the type's namespace to the type's name, and the routine is executed again. The execution of a type routine is equivalent to the type's type check.
+
+Type routines persist until the routine in which the type is defined ends. The defining routine terminates all bound type routines when it ends.
+
+The syntax of a function definition is as follows. Routine definitions are conventionally spaced with empty lines for clarity.
+
+```
+type a: // Alias of untyped
+
+    null
+
+type b extends int: // Alias of int
+
+    null
+
+type even extends int:
+
+    constraint:
+        even % 2 = 0
+
+    int half (even): // Type operation
+
+        return even / 2
+
+even a: 2 // Succeeds
+print(a.half()) // Prints 1
+even b: 1 // Throws error
+```
+
+When a value is checked for type, a stack of supertypes is generated, ending with the first built-in type that the type extends. The value is checked first for the built-in type and then for every subtype in the stack, ending with the specified type. If the execution of every type routine is successful, the value is of the specified type.
+
+### 5.7.1. Constraints
+
+Constraints are structures used in type definitions that test the properties of the checked value. The head is empty, and the body consists of one or more expressions that evaluate to `boolean`. If all of the expressions evaluate to `true`, the type check continues. If any of the expressions evaluate to `false`, the type check fails.
+
+```
+constraint:
+    x % 2 = 0
+    x > 1
+    x in y
+```
