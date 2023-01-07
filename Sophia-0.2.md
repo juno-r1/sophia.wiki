@@ -261,8 +261,11 @@ for i in x:y:z: // Colon operator for an iterable range of numbers of every zth 
 
 The subscription of a name of type `sequence` selects and returns an item or a slice of items from the sequence. Slicing a record returns the specified elements of the record as a new record.
 
+Providing a comma-separated list of indices iteratively accesses nested sequences to retrieve the specified item or slice of items.
+
 ```
-a[x] // Returns the element at index i
+a[x] // Returns the element at index x
+a[x, y] // Returns the element at index y of sequence a[x]
 a[x:y:z] // Returns a sequence of the same type of every zth element from x to y inclusive
 ```
 
