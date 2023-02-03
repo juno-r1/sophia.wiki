@@ -668,7 +668,7 @@ Integer type. This type represents the set of integers from negative to positive
 
 Real type. This type represents the set of rational numbers from negative to positive infinity. The representation of irrational numbers poses some problems, computationally speaking, so this name remains inaccurate for the foreseeable future.
 
-Some operations, such as exponentiation, should return irrational numbers but are unable to do so. In these cases, a real is returned instead that is rounded with a small margin of error.
+Some operations, such as exponentiation, should return irrational numbers but are unable to do so. In these cases, operations return the nearest floating-point number instead, which is then converted to `real`. Pay attention to the degree of error that this introduces.
 
 `iterable (untyped)`
 
