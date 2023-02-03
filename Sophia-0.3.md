@@ -30,7 +30,7 @@ A logical line is a non-empty sequence of characters terminated by a newline cha
 
 ### 1.1.2. Comments
 
-A comment starts with two forward slashes (//) occurring outside of a string. A comment signals the end of a logical line, and is ignored by the parser.
+A comment starts with two forward slashes `//` occurring outside of a string. A comment signals the end of a logical line, and is ignored by the parser.
 
 ### 1.1.3. Indentation
 
