@@ -624,19 +624,19 @@ Base type and the default type that is assumed when a name is bound without a sp
 
 ### process
 
-`(untyped)`
+`extends untyped`
 
 The type of a bound routine. Values of this type are valid targets for routine operators.
 
 ### routine
 
-`(untyped)`
+`extends untyped`
 
 The type of all routines. Values of this type can have processes spawned from them.
 
 ### type
 
-`(routine)`
+`extends routine`
 
 Type type. Values of this type are valid targets for type checking and can define type operations. This is the type of all built-in types and all user-defined types.
 
@@ -646,25 +646,25 @@ Performs a type conversion to the desired type and returns the converted value o
 
 ### operator
 
-`(routine)`
+`extends routine`
 
 Operator type. Values of this type can be called using operator syntax.
 
 ### function
 
-`(routine)`
+`extends routine`
 
 Function type. Values of this type can be called using function call syntax.
 
 ### value
 
-`(untyped)`
+`extends untyped`
 
 Value type. This type represents singular data elements.
 
 ### boolean
 
-`(value, alias: bool)`
+`extends value (alias: bool)`
 
 Boolean type. Values of this type are valid operands for logical operators.
 
@@ -672,19 +672,19 @@ Sophia has no concept of "truthiness" - conditional statements and logical opera
 
 ### number
 
-`(value, alias: num)`
+`extends value (alias: num)`
 
 Number type. Values of this type are valid operands for arithmetic operators. Operators that return values of this type implement a data type of one of this type's subtypes.
 
 ### integer
 
-`(number, alias: int)`
+`extends number (alias: int)`
 
 Integer type. This type represents the set of integers from negative to positive infinity.
 
 ### real
 
-`(number)`
+`extends number`
 
 Real type. This type represents the set of rational numbers from negative to positive infinity. The representation of irrational numbers poses some problems, computationally speaking, so this name remains inaccurate for the foreseeable future.
 
@@ -692,19 +692,19 @@ Some operations, such as exponentiation, should return irrational numbers but ar
 
 ### iterable
 
-`(untyped)`
+`extends untyped`
 
 Iterable type. Values of this type support iteration, such as in for statements, but do not necessarily support operations that `sequence` does.
 
 ### slice
 
-`(iterable)`
+`extends iterable`
 
 Slice type. This type represents a range of integers that is lazily evaluated upon iteration. Slices cannot be accessed by subscription or slicing.
 
 ### sequence
 
-`(iterable)`
+`extends iterable`
 
 Sequence type. This type represents sequence data structures. Sequences contain a non-negative number of values. Sequences support subscription, slicing, and iteration.
 
@@ -714,18 +714,18 @@ Returns the length of a sequence as an integer. The indices accessible in a list
 
 ### string
 
-`(sequence, alias: str)`
+`extends sequence (alias: str)`
 
 String type. This type represents strings as a sequence of values of Unicode code points. The values themselves are not directly accessible; accessing a single character in a string using subscription instead yields another string of length 1.
 
 ### list
 
-`(sequence)`
+`extends sequence`
 
 List type. This type represents the list data structure, though because of the immutability of values in Sophia, lists are functionally arrays of variable type.
 
 ### record
 
-`(sequence)`
+`extends sequence`
 
 Record type. This type represents the record data structure. Records are ordered by order of insertion. Slicing a record returns another record composed of the nth entries in the original. Iterating over a record yields its keys but not its values.
