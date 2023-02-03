@@ -20,13 +20,13 @@ That’s literally it. That’s literally all you have to do. You get the point.
 
 This section describes the program syntax parsing behaviour of Sophia. The Sophia interpreter takes as its initial input a plain text file with the file extension `.sophia`. In the parsing stage of execution, the input undergoes two passes: lexical analysis, which generates a sequence of tokens, and parsing, which generates a tree of tokens.
 
-The parsing stage may occur multiple times, and may occur during program execution. There are several constructs that invoke parsing, such as the link statement (of the linked module) and the meta-statement (of the enclosed string).
+The parsing stage may occur multiple times, and may occur during program execution. There are several constructs that invoke parsing, such as the link statement (of the linked modules) and the meta-statement (of the enclosed string).
 
 ## 1.1. Line structure
 
 ### 1.1.1. Logical lines
 
-A logical line is a non-empty sequence of characters terminated by a newline character. A logical line contains a single statement – statements cannot cross logical line boundaries, nor can multiple statements be written on the same line. The interpreter ignores empty lines or lines that only contain a comment.
+A logical line is a non-empty sequence of characters terminated by a newline character or a comment. A logical line contains a single statement – statements cannot cross logical line boundaries, nor can multiple statements be written on the same line. The interpreter ignores empty lines or lines that only contain a comment.
 
 ### 1.1.2. Comments
 
@@ -34,7 +34,7 @@ A comment starts with two forward slashes (//) occurring outside of a string. A 
 
 ### 1.1.3. Indentation
 
-Indentation is a syntactic feature that determines the grouping of statements. Indentation is represented by tabs; the number of tabs before the beginning of the statement indicates the level of indentation. Spaces cannot be used for indentation; the interpreter rejects files written in this way.
+Indentation is a syntactic feature that determines the grouping of statements. Indentation is represented by tabs; the number of tabs before the beginning of the statement indicates the level of indentation. Spaces cannot be used for indentation; the interpreter is not designed to parse files written in this way.
 
 Some statements have a statement “body” associated with them; the body must be indented exactly one level more than the head statement. Below is an example of a correctly indented program.
 
@@ -84,17 +84,17 @@ An identifier that is a reserved keyword will automatically be interpreted as se
 
 Values are stored in name bindings. A name binding contains a name, a reference to a value, and a reference to a type. The type is associated with the name and not the value - the value has no intrinsic type at runtime, even if it conforms to the constraints of a built-in concrete type.
 
-All values are immutable. Existing values cannot be modified; instead, new values can be constructed using operations that operate on existing values and return new values. Once a value is bound to a name, it remains accessible until a different value is bound to the same name, and it remains in memory until the routine in which the name is bound is terminated.
+All values are immutable. Existing values cannot be modified; instead, new values can be constructed using operations that operate on existing values and return new values. Once a value is bound to a name, it remains accessible until a different value is bound to the same name, and it remains in memory until the routine in which the name is bound is terminated. Bound processes remain in memory until all routines that reference them are terminated.
 
-Many Sophia constructs are first-class values. Modules, types, operators, functions, and instances of active routines support all base operations. Note that certain operations, such as assignment of an operator, may require special syntax due to the parsing of operators.
+Many Sophia constructs are first-class values. Modules, types, operators, functions, and bound processes support all base operations. Note that it is not currently possible to reference operators due to them being parsed as operators instead of as names.
 
-Bound routines can be made to function like mutable data structures by mutating their namespaces. However, they are still considered to be immutable for these reasons:
-* A routine's namespace cannot be directly mutated by other routines. A routine can only ever mutate its own namespace.
-* The routine itself cannot be mutated. A routine will always execute the code that it is an instance of. For example, a type cannot be made to suddenly be another type halfway through a type check.
+Bound processes can be made to function like mutable data structures by mutating their namespaces. However, they are still considered to be externally immutable because routines can only read from and write to their own namespaces.
 
 ## 2.2. Types
 
 A type is defined as a set of constraints that a value of its type must conform to and a set of operations that can be performed upon a value of its type. A name associated with a given type permits the application of the type operations of that type and of all supertypes to the bound value. The hierarchy of built-in types and the type operations for built-in types are described in the reference for the standard library.
+
+Built-in types are always accessible. User-defined types are only accessible in the routines in which they are bound. Keep in mind when passing functions between routines that if the function's input and return types aren't bound in the calling routine, an error is thrown.
 
 ### 2.2.1. Consistency of type
 
@@ -102,7 +102,7 @@ An important principle of Sophia is consistency of type. This principle requires
 
 ## 2.3. Namespaces
 
-A namespace is a set of name bindings associated with a routine. When a name is bound, it is stored in the namespace of the current routine. A bound name can only be assigned to in its own namespace, but it can be referenced from any namespace that can access it.
+A namespace is a set of name bindings associated with a routine. When a name is bound, it is stored in the namespace of the current routine. A bound name can only be referenced and assigned to by the routine in which it is defined.
 
 # 3. Expressions
 
@@ -110,7 +110,7 @@ An expression is a statement that evaluates to a value. Expressions can be neste
 
 ## 3.1. Values
 
-A value in this context refers to an atomic token that can be used as an operand. Below follow the various ways of representing values.
+A value in this context refers to an atomic token that can be used as an operand. The various ways of representing values follow below.
 
 ### 3.1.1. Literals
 
@@ -124,15 +124,12 @@ Numbers, strings, and the keywords `true false null` are interpreted as literals
 
 ### 3.1.2. Names
 
-Names are evaluated as the values to which they are bound. Certain operations also check this value against the type to which the name is bound. If the interpreter encounters an unbound name in an expression - a name that is not bound in the scope in which it is used - it throws an error.
+Names are evaluated as the values to which they are bound. The value is guaranteed to be of the name's bound type. If the interpreter encounters an unbound name in an expression - a name that is not bound in the routine in which it is used - it throws an error.
 
-An unqualified name is a name provided without context. When an unqualified name is referenced, the interpreter searches first the current namespace, and then ascends through all parent namespaces in order to get the bound value. If the name cannot be found, an error is thrown.
-
-A qualified name is a name that is specified to be bound in a given namespace. It takes the form of several names joined by dots, functioning like an address. When a qualified name is referenced, the interpreter first gets the value bound to the first specified name, and then searches the namespace of the value to find the next name, and so on. If a referenced name has no namespace, the next given name is treated as a type operation of that name's type. The namespace of the name's type is instead searched for the specified operation.
+Names can have type operations called on them. A name supports the type operations that are defined for its bound type. The name is passed as the first argument to the type operation.
 
 ```
-a // Unqualified name
-a.b // Qualified name
+a // Name
 a.b() // Type operation
 ```
 
@@ -157,7 +154,7 @@ A sequence definition is written inside square brackets. Values in a sequence de
 
 #### 3.1.3.3. Meta-statement
 
-The meta-statement is Sophia’s primary tool for meta-programming. It is written inside braces; the expression inside the braces must evaluate to a string. When the interpreter encounters a meta-statement, it attempts to parse the string as a valid statement and execute it accordingly.
+The meta-statement is Sophia’s primary tool for meta-programming. It is written inside braces; the expression inside the braces must evaluate to `string`. When the interpreter encounters a meta-statement, it attempts to parse the string as a valid program and execute it accordingly.
 
 ```
 {‘for i in 0:10:1:’ | ‘\n\t’ | ‘print(i)’} // Meta-statement identical to the beneath code:
@@ -174,7 +171,7 @@ str pi: '3.14' // Macro
 
 ## 3.2. Operators
 
-Operators are routines that perform an operation on one or two operands. They are convenient in that they can be called using operator notation instead of using function call syntax. As with all routines, operators specify the types of their operands and the type of their return value. If any of these type checks fail, an error is thrown.
+Operators are routines that perform an operation on 1 or 2 operands. They are convenient in that they can be called using operator notation instead of using function call syntax. As with all routines, operators specify the types of their operands and the type of their return value. If any of these type checks fail, an error is thrown.
 
 ### 3.2.1. Arithmetic operators
 
@@ -253,7 +250,7 @@ a(x, y) // Comma operator for arguments
 
 [x: y] // Colon operator for key-value pair
 [x:y:z] // Colon operator for a list of numbers of every zth element from x to y inclusive
-for i in x:y:z: // Colon operator for an iterable range of numbers of every zth number from x to y inclusive
+for i in x:y:z: // Colon operator for a slice of every zth number from x to y inclusive
     print(i)
 ```
 
@@ -269,70 +266,75 @@ a[x, y] // Returns the element at index y of sequence a[x]
 a[x:y:z] // Returns a sequence of the same type of every zth element from x to y inclusive
 ```
 
+Because of the immutability of data in Sophia, assignment to an index in a sequence is not supported.
+
 ### 3.2.7. Function calls
 
 A function call calls a function with 0 or more arguments. Arguments are comma-separated. The number of arguments provided must be the same as the number of parameters associated with the function. Some built-in functions are currently able to take a variable number of arguments; user-defined functions must take a list of arguments to achieve the same effect.
 
-When a function is called, a new routine is spawned and a new namespace is created. The arguments are checked for type and bound to their parameters - the parameter names are reserved and cannot be assigned to. The body of the function's definition is then executed asynchronously.
+When a function is called, a new process is spawned and a new namespace is created. The arguments are checked for type and bound to their parameters - the parameter names are reserved and cannot be assigned to. The body of the function's definition is then executed.
 
-Function calls are evaluated lazily - that is, the calling routine and the called routine execute asynchronously until the result of the called routine is required. In some contexts, this means that a function call returns a future instead of its return value. The calling routine only blocks - halts execution - to await the result of the future when an operation is performed that requires the resolution of the future.
+By default, function calls are evaluated eagerly. This means that the calling routine waits for the result of the called routine. However, when the bind operator is used, the function call returns a future immediately and executes asynchronously. The future has the type `process`.
 
 ```
 int x (int n):
 
     return n + 1
 
-int a: x(1) // Returns future; executes asynchronously
-print(a) // Blocks to await future
-
-int a: x(1) + 2 // Blocks immediately; executes synchronously
+int a: x(1) // Blocks immediately; executes synchronously
+process a <- x(1) // Returns future; executes asynchronously
+print(*a) // Blocks to await return value
 ```
 
 Sophia does not currently implement tail call optimisation due to the added complexity of asynchronicity in implementation.
 
 #### 3.2.7.1. Type operation calls
 
-Type operations are functions that are applied to a value of a given type. The value bound to the specified name is always passed in as the first argument of the type operation; they are therefore called with dot notation, as such:
+Type operations are functions that are applied to a name of a given type. The value bound to the specified name is always passed in as the first argument of the type operation; they are therefore called with dot notation, as such:
 
 ```
 list a: [1, 2, 3]
 print(a.length()) // Prints 3
 ```
 
-A name can access the type operations of its bound type and all of its supertypes.
+A name can access the type operations of its bound type and all of its supertypes. Type operations can *only* be called on bound names; they cannot be called on unbound values.
 
 ### 3.2.8. Routine operators
 
-The routine operators operate on active routines. Using these three operators is key to utilising Sophia to its greatest extent. The interaction and mutation of routines and their namespaces can be used to implement mutable data structures to the user's requirements and create highly modular networks of actors.
+The routine operators operate on active routines. Using these four operators is key to utilising Sophia to its greatest extent. The interaction and mutation of routines and their namespaces can be used to implement mutable data structures to the user's requirements and create highly modular networks of actors.
 
 #### 3.2.8.1. Bind operator
 
-The bind operator `<-` binds a future to a name, where it is known as a "bound routine" - as compared to an "unbound routine", which is an active process that cannot be referenced by name. This operator can be used to take advantage of the lazy evaluation of function calls and bind an instance of a function to a name. A bound routine's type describes the type of its return value, and *not* the type of the value itself, since attempting to evaluate a bound routine causes it to resolve to its return value.
+The bind operator `<-` binds a future to a name, where it is known as a "bound routine" or "bound process" - as compared to an "unbound routine", which is an active process that cannot be referenced by name. This operator can be used to take advantage of the lazy evaluation of function calls and bind an instance of a function to a name. Bound routines are of the type `process`.
 
-The bind operator constitutes an expression, which allows it to be used in assert statements.
+The bind operator constitutes an expression, which allows it to be used in assert statements. If the bind operator receives an operand that is not a process, it functions identically to assignment.
 
 #### 3.2.8.2. Send operator
 
-The send operator `->` sends a message to a bound routine. A routine has a message queue that it can receive data from - in Sophia, this is done using the following operator. So long as a bound routine's name is known, a message can be sent to it regardless of whether it is in scope or not. A message can consist of any value *or* `null`.
+The send operator `->` sends a message to a bound routine. A routine has a message queue that it can receive data from - in Sophia, this is done using the following operator. So long as a bound routine's name is known in the current routine, a message can be sent to it. A message can consist of any value *or* `null`.
 
 #### 3.2.8.3. Receive operator
 
-The receive operator `*` reads a message from the current routine's message queue and binds it to a name. If there are no messages in the queue, the routine blocks until a message is received.
+The receive operator `>` reads a message from the current routine's message queue and binds it to a name. If there are no messages in the queue, the routine blocks until a message is received.
 
 Unlike assignment, the receive operator constitutes an expression, which allows it to be used in assert statements.
 
-#### 3.2.8.4. Use of operators
+#### 3.2.8.4. Resolution operator
+
+The resolution operator `*` returns a bound routine's return value. If the routine is not yet finished, it blocks until the routine returns. This operator can be applied to a bound routine an arbitrary number of times and does not modify the routine in any way.
+
+#### 3.2.8.5. Use of operators
 
 The use of the routine operators is best understood together, since they are most useful when they are used together.
 
 ```
 int x ():
 
-    return *n + 1 // Receives a value and binds it to n
+    return >n + 1 // Receives a value and binds it to n
 
 a <- x() // Binds an instance of x to a
 1 -> a // Sends a value to routine a
-print(a) // Resolves a and prints its return value
+print(*a) // Resolves a and prints its return value
 ```
 
 ## 3.3. Operator precedence
@@ -400,7 +402,7 @@ If the specified name does not exist in the current namespace, a new binding is 
 
 If the assignment is typed, the value is checked for that type and the binding is updated with both the new value and the new type. If the value is untyped, the value is checked for the type already bound to the name. If there was no existing binding, the value is checked for the type `untyped`.
 
-In order to change the type of a name to `untyped`, it must be explicitly typed as `untyped`.
+In order to change the type of a name to `untyped`, it must be explicitly re-typed as `untyped`.
 
 ## 4.4. Return statement
 
@@ -414,11 +416,13 @@ int x ():
 print(x()) // Prints 1 
 ```
 
-Using a return statement in a type definition will make that type inaccessible when it is executed. This is not the expected behaviour for a type; only do this if this behaviour is useful.
+Type routines are expected to return either the cast value on a success or `null` on a failure. Using a return statement in a type definition will cause the returned value to be interpreted as a valid value of the given type regardless of whether it actually conforms to its constraints. This is not the expected behaviour for a type; only do this if this behaviour is useful.
+
+Modules can also use return statements. This can be useful when the module is linked.
 
 ## 4.5. Link statement
 
-The link statement finds at least one named module and binds it to the current namespace.
+The link statement finds at least one named module, binds it to the current namespace as a process, and executes it.
 
 ```
 link x, y, z // Links the modules "x.sophia", "y.sophia", "z.sophia"
@@ -426,25 +430,21 @@ link x, y, z // Links the modules "x.sophia", "y.sophia", "z.sophia"
 
 When this statement is executed, the interpreter performs these steps for each specified name:
 * A file is found with the specified name and the file extension `.sophia`. If no such file exists, an error is thrown.
-* A new routine is created. The linked module is parsed and executed asynchronously.
-* When execution of the linked module ends, the routine remains active and bound to the current namespace. Any bindings created during execution of the linked module are accessible.
+* A new routine is created. The spawned process is bound to the linking routine as a bound routine.
+* The linked module is parsed and executed asynchronously.
 
-Accessing the namespace of a linked module is not guaranteed to return the requested value, since the module may not have reached a point of execution where the requested binding exists. To mitigate this problem, the user may use an assert statement, or the user may make the linked module send the linking module a message to signal that it has finished execution. An example of this follows below:
+The linked module is of the type `process` and uses the process interface. The behaviour of importing modules in other languages can be replicated by making the linked module return a record of its namespace and resolving it. However, the link statement is more powerful than a normal import, as the linked module executes normally and is accessible as a bound routine, allowing interaction between modules.
 
 ```
 // Module "main.sophia"
 link x // Links x.sophia
-assert *ready: // Blocks until safe to execute the following statement
-    print(x.a) // Prints 1
+1 -> x // Sends value to x
+print(*x) // Prints 1
 ```
 ```
 // Module "x.sophia"
-a: 1 // Bind to namespace
-true -> main // Send ready message to main
-// Because x is linked and bound to main's namespace, the address "main" is accessible to x
+return >n // Awaits message from main
 ```
-
-Linked modules persist until the linking routine ends. The linking routine terminates all linked modules when it ends.
 
 # 5. Compound statements
 
@@ -476,7 +476,7 @@ while i < 10:
 
 ## 5.3. For statement
 
-The for statement iterates over a sequence. The head takes a name - the loop index - and a name of type `sequence`. For every item in the sequence, the item is bound to the index and the body is executed. When every item in the sequence has been used, the index is unbound, the loop ends, and all subsequent else statements are passed, unless `break` is invoked.
+The for statement iterates over a sequence. The head takes a name - the loop index - and an operand of type `iterable`. For every item in the sequence, the item is bound to the index and the body is executed. When every item in the sequence has been used, the index is unbound, the loop ends, and all subsequent else statements are passed, unless `break` is invoked.
 
 ```
 list a: [1, 2, 3]
@@ -492,13 +492,28 @@ An assertion is a structure that asserts the existence and type of a set of name
 
 ```
 x: [1, 2, 3]
-assert list x, *y:
-    print(x.length()) // If y is not null, prints 3
+assert list x:
+    print(x.length()) // Prints 3
 else:
-    print('!') // If y is null, prints !
+    print('!') // Would print ! if x was not a list
 ```
 
-Since routines that end unexpectedly or end without explicitly returning return `null`, the use of an assertion on a bound routine can implement the supervisor pattern for the current routine.
+Since routines that end unexpectedly or end without explicitly returning return `null`, the use of an assertion when resolving a bound routine can implement the supervisor pattern for the current routine. Take this somewhat contrived example:
+
+```
+int nullable (int n):
+
+    if n >= 0:
+        return n
+    else:
+        return null
+
+process x <- nullable(-1)
+assert *x:
+    a: *x // Would throw an error if executed
+else:
+    print('?') // Prints ?
+```
 
 ## 5.5. Function definition
 
@@ -508,7 +523,7 @@ The head of the function definition defines the function's name, its return type
 
 When a function definition is executed, a new routine is created. The parameters are reserved names in the routine's namespace. The passed arguments are checked for type and bound to the routine's namespace.
 
-The syntax of a function definition is as follows. Routine definitions are conventionally spaced with empty lines for clarity.
+The syntax of a function definition is as follows. Routine definitions are conventionally spaced with empty lines for clarity, analogous to the K&R style of formatting.
 
 ```
 int x (int y, int z):
@@ -522,7 +537,7 @@ print(x(1, 2)) // Prints 3
 
 An operator definition defines a user-defined operator.
 
-An operator definition functions identically to a function definition, with the exception that its name must be any unreserved operator.
+An operator definition functions identically to a function definition, with the exception that its name must be any unreserved operator. A definition with 1 parameter is interpreted as an unary operator, and a definition with 2 parameters is interpreted as a binary operator.
 
 ```
 int ++ (int x):
@@ -537,13 +552,9 @@ print(++a) // Prints 2
 
 A type definition defines a user-defined type.
 
-The head of the type definition defines the type's name and its supertype, if specified; otherwise, the type extends `untyped`. The name of the type may be any unreserved name. The body of the type definition is executed during definition, and also whenever a value is checked for its type.
+The head of the type definition defines the type's name and its supertype, if specified; otherwise, the type extends `untyped`. The name of the type may be any unreserved name. The body of the type definition is executed during definition, and also whenever a value is checked for its type. Type operations - functions whose first parameter is the name of the type - are stored in the type definition and are not defined during execution; attempting to call a type operation in its type definition throws an error.
 
-When a type definition is executed, it creates a type routine and binds it to the type's name. Any function defined in the type definition whose first parameter is the type's name is bound to the type as a type operation. When initial execution has ended, the routine resets to its initial point of execution, but with a persistent namespace. Whenever a value is checked against the type, it is bound in the type's namespace to the type's name, and the routine is executed again. The execution of a type routine is equivalent to the type's type check.
-
-Type routines persist until the routine in which the type is defined ends. The defining routine terminates all bound type routines when it ends.
-
-The syntax of a function definition is as follows. Routine definitions are conventionally spaced with empty lines for clarity.
+When a value is checked for a user-defined type, the body of the type definition is executed *except* for the type operations. The successful execution of the type definition is considered to be equivalent to a proof that the checked value is of that type; essentially, the execution of the type definition is the type's type check.
 
 ```
 type a: // Alias of untyped
@@ -559,20 +570,20 @@ type even extends int:
     constraint:
         even % 2 = 0
 
-    int half (even): // Type operation
+    int halve (even): // Type operation
 
         return even / 2
 
 even a: 2 // Succeeds
-print(a.half()) // Prints 1
+print(a.halve()) // Prints 1
 even b: 1 // Throws error
 ```
 
-When a value is checked for type, a stack of supertypes is generated, ending with the first built-in type that the type extends. The value is checked first for the built-in type and then for every subtype in the stack, ending with the specified type. If the execution of every type routine is successful, the value is of the specified type.
+When a value is checked for type, a stack of supertypes is generated, ending with either the first built-in type that the type extends or the known type of the value. The value is checked first for the built-in type or known type and then for every subtype in the stack, ending with the specified type. If the execution of every type routine is successful, the value is of the specified type.
 
 ### 5.7.1. Constraints
 
-Constraints are structures used in type definitions that test the properties of the checked value. The head is empty, and the body consists of one or more expressions that evaluate to `boolean`. If all of the expressions evaluate to `true`, the type check continues. If any of the expressions evaluate to `false`, the type check fails.
+Constraints are structures used in type definitions that test properties of the execution environment. The head is empty, and the body consists of one or more expressions that evaluate to `boolean`. If all of the expressions evaluate to `true`, the type check continues. If any of the expressions evaluate to `false`, the type check fails.
 
 ```
 constraint:
@@ -585,7 +596,7 @@ constraint:
 
 This section describes Sophia's standard library. Sophia's base functionality is derived entirely from its built-in types, their type operations, and a few built-in functions that make calls to the underlying architecture. Sophia's built-in operators are not described in this section because they have already been extensively described in 3.2.
 
-Functions are listed with their return type and the types of their (unnamed) parameters. If a function returns `null`, its return type is listed as `null`. Types are listed with their supertype and alias, if one exists.
+Functions are listed with their return type and the types of their (unnamed) parameters. If a function can return `null`, even if it isn't intended to, its return type is listed as `null`. Types are listed with their supertype and alias, if one exists.
 
 ## 6.1. Built-in functions
 
@@ -603,6 +614,10 @@ Invokes the error protocol for the current routine. The optional string argument
 
 ## 6.2. Built-in types
 
+`null`
+
+The null type represents an absence of data. Null data is represented as `null` in Sophia. This type is not accessible to the user and is not part of Sophia's type system. The value `null` fails all type checks and has no type operations; it is used to indicate an error condition.
+
 `untyped`
 
 Base type and the default type that is assumed when a name is bound without a specified type. It has no constraints and only type operations for raw binary values.
@@ -613,15 +628,15 @@ The type of a bound routine. Values of this type are valid targets for routine o
 
 `routine (untyped)`
 
-The type of all routines. Values of this type can have routines instanced from them.
-
-`module (routine)`
-
-Module type. Values of this type are valid targets for the link statement.
+The type of all routines. Values of this type can have processes spawned from them.
 
 `type (routine)`
 
 Type type. Values of this type are valid targets for type checking and can define type operations. This is the type of all built-in types and all user-defined types.
+
+`null type.cast (untyped)`
+
+Performs a type conversion to the desired type and returns the converted value or throws an error. This operation can only be called on concrete data types that are subtypes of `value` or `sequence`. Attempting to call this operation on unsupported types throws an error.
 
 `operator (routine)`
 
@@ -641,7 +656,7 @@ Boolean type. Values of this type are valid operands for logical operators.
 
 Sophia has no concept of "truthiness" - conditional statements and logical operators *must* take Booleans or expressions that evaluate to Booleans. Booleans are not interoperable with numbers; conversion is required to use one as the other. This type does not include `null`.
 
-`number (value)`
+`number (value, alias: num)`
 
 Number type. Values of this type are valid operands for arithmetic operators. Operators that return values of this type implement a data type of one of this type's subtypes.
 
@@ -649,17 +664,27 @@ Number type. Values of this type are valid operands for arithmetic operators. Op
 
 Integer type. This type represents the set of integers from negative to positive infinity.
 
-`float (number)`
-
-Float type. This type represents the set of floating-point numbers as defined by IEEE-754.
-
 `real (number)`
 
 Real type. This type represents the set of rational numbers from negative to positive infinity. The representation of irrational numbers poses some problems, computationally speaking, so this name remains inaccurate for the foreseeable future.
 
-`sequence (untyped)`
+Some operations, such as exponentiation, should return irrational numbers but are unable to do so. In these cases, a real is returned instead that is rounded with a small margin of error.
+
+`iterable (untyped)`
+
+Iterable type. Values of this type support iteration, such as in for statements, but do not necessarily support operations that `sequence` does.
+
+`slice (iterable)`
+
+Slice type. This type represents a range of integers that is lazily evaluated upon iteration. Slices cannot be accessed by subscription or slicing.
+
+`sequence (iterable)`
 
 Sequence type. This type represents sequence data structures. Sequences contain a non-negative number of values. Sequences support subscription, slicing, and iteration.
+
+`integer sequence.length ()`
+
+Returns the length of a sequence as an integer. The indices accessible in a list or string are greater than or equal to 0 and less than this value.
 
 `string (sequence, alias: str)`
 
