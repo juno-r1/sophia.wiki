@@ -277,11 +277,11 @@ When a function is called, a new process is spawned and a new namespace is creat
 By default, function calls are evaluated eagerly. This means that the calling routine waits for the result of the called routine. However, when the bind operator is used, the function call returns a future immediately and executes asynchronously. The future has the type `process`.
 
 ```
-int x (int n):
+num x (num n):
 
     return n + 1
 
-int a: x(1) // Blocks immediately; executes synchronously
+num a: x(1) // Blocks immediately; executes synchronously
 process a <- x(1) // Returns future; executes asynchronously
 print(*a) // Blocks to await return value
 ```
@@ -328,7 +328,7 @@ The resolution operator `*` returns a bound routine's return value. If the routi
 The use of the routine operators is best understood together, since they are most useful when they are used together.
 
 ```
-int x ():
+num x ():
 
     return >n + 1 // Receives a value and binds it to n
 
@@ -395,7 +395,7 @@ An assignment creates a name binding in the current namespace. A name binding bi
 
 ```
 a: 1 // Untyped assignment
-integer a: 1 // Typed assignment
+num a: 1 // Typed assignment
 ```
 
 If the specified name does not exist in the current namespace, a new binding is created. Otherwise, the existing binding is updated. If the name is reserved in the current namespace, an error is thrown.
@@ -409,7 +409,7 @@ In order to change the type of a name to `untyped`, it must be explicitly re-typ
 A return statement evaluates a given expression and immediately terminates the enclosing routine, yielding the evaluated value as its return value. The return value is checked for the return type of the routine.
 
 ```
-int x ():
+num x ():
 
     return 1 // Returns 1 and checks its type
 
@@ -468,7 +468,7 @@ else:
 The while statement is a structure for conditional iteration. The head takes an expression that evaluates to `boolean`. If the expression is `false`, the body is passed and the next statement is executed. If the expression is `true`, the body is executed and all subsequent else statements are passed, unless `break` is invoked.
 
 ```
-i: 0
+num i: 0
 while i < 10:
     print('!') // Prints ! 10 times
     i: i + 1
@@ -501,7 +501,7 @@ else:
 Since routines that end unexpectedly or end without explicitly returning return `null`, the use of an assertion when resolving a bound routine can implement the supervisor pattern for the current routine. Take this somewhat contrived example:
 
 ```
-int nullable (int n):
+num nullable (num n):
 
     if n >= 0:
         return n
@@ -526,7 +526,7 @@ When a function definition is executed, a new routine is created. The parameters
 The syntax of a function definition is as follows. Routine definitions are conventionally spaced with empty lines for clarity, analogous to the K&R style of formatting.
 
 ```
-int x (int y, int z):
+num x (num y, num z):
 
     return y + z
 
@@ -540,7 +540,7 @@ An operator definition defines a user-defined operator.
 An operator definition functions identically to a function definition, with the exception that its name must be any unreserved operator. A definition with 1 parameter is interpreted as an unary operator, and a definition with 2 parameters is interpreted as a binary operator.
 
 ```
-int ++ (int x):
+num ++ (num x):
 
     return x + 1
 
