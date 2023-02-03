@@ -614,23 +614,23 @@ Invokes the error protocol for the current routine. The optional string argument
 
 ## 6.2. Built-in types
 
-`null`
+### null
 
 The null type represents an absence of data. Null data is represented as `null` in Sophia. This type is not accessible to the user and is not part of Sophia's type system. The value `null` fails all type checks and has no type operations; it is used to indicate an error condition.
 
-`untyped`
+### untyped
 
 Base type and the default type that is assumed when a name is bound without a specified type. It has no constraints and only type operations for raw binary values.
 
-`process (untyped)`
+### process (untyped)
 
 The type of a bound routine. Values of this type are valid targets for routine operators.
 
-`routine (untyped)`
+### routine (untyped)
 
 The type of all routines. Values of this type can have processes spawned from them.
 
-`type (routine)`
+### type (routine)
 
 Type type. Values of this type are valid targets for type checking and can define type operations. This is the type of all built-in types and all user-defined types.
 
@@ -638,47 +638,47 @@ Type type. Values of this type are valid targets for type checking and can defin
 
 Performs a type conversion to the desired type and returns the converted value or throws an error. This operation can only be called on concrete data types that are subtypes of `value` or `sequence`. Attempting to call this operation on unsupported types throws an error.
 
-`operator (routine)`
+### operator (routine)
 
 Operator type. Values of this type can be called using operator syntax.
 
-`function (routine)`
+### function (routine)
 
 Function type. Values of this type can be called using function call syntax.
 
-`value (untyped)`
+### value (untyped)
 
 Value type. This type represents singular data elements.
 
-`boolean (value, alias: bool)`
+### boolean (value, alias: bool)
 
 Boolean type. Values of this type are valid operands for logical operators.
 
 Sophia has no concept of "truthiness" - conditional statements and logical operators *must* take Booleans or expressions that evaluate to Booleans. Booleans are not interoperable with numbers; conversion is required to use one as the other. This type does not include `null`.
 
-`number (value, alias: num)`
+### number (value, alias: num)
 
 Number type. Values of this type are valid operands for arithmetic operators. Operators that return values of this type implement a data type of one of this type's subtypes.
 
-`integer (number, alias: int)`
+### integer (number, alias: int)
 
 Integer type. This type represents the set of integers from negative to positive infinity.
 
-`real (number)`
+### real (number)
 
 Real type. This type represents the set of rational numbers from negative to positive infinity. The representation of irrational numbers poses some problems, computationally speaking, so this name remains inaccurate for the foreseeable future.
 
 Some operations, such as exponentiation, should return irrational numbers but are unable to do so. In these cases, operations return the nearest floating-point number instead, which is then converted to `real`. Pay attention to the degree of error that this introduces.
 
-`iterable (untyped)`
+### iterable (untyped)
 
 Iterable type. Values of this type support iteration, such as in for statements, but do not necessarily support operations that `sequence` does.
 
-`slice (iterable)`
+### slice (iterable)
 
 Slice type. This type represents a range of integers that is lazily evaluated upon iteration. Slices cannot be accessed by subscription or slicing.
 
-`sequence (iterable)`
+### sequence (iterable)
 
 Sequence type. This type represents sequence data structures. Sequences contain a non-negative number of values. Sequences support subscription, slicing, and iteration.
 
@@ -686,14 +686,14 @@ Sequence type. This type represents sequence data structures. Sequences contain 
 
 Returns the length of a sequence as an integer. The indices accessible in a list or string are greater than or equal to 0 and less than this value.
 
-`string (sequence, alias: str)`
+### string (sequence, alias: str)
 
 String type. This type represents strings as a sequence of values of Unicode code points. The values themselves are not directly accessible; accessing a single character in a string using subscription instead yields another string of length 1.
 
-`list (sequence)`
+### list (sequence)
 
 List type. This type represents the list data structure, though because of the immutability of values in Sophia, lists are functionally arrays of variable type.
 
-`record (sequence)`
+### record (sequence)
 
 Record type. This type represents the record data structure. Records are ordered by order of insertion. Slicing a record returns another record composed of the nth entries in the original. Iterating over a record yields its keys but not its values.
