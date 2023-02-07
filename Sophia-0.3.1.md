@@ -116,7 +116,7 @@ A namespace is a set of name bindings associated with a routine. When a name is 
 
 ## 2.4. Error handling
 
-Sophia does not implement exception handling. Instead, exceptional operations return the value `null`. `null` represents an absence of data, and is not part of Sophia's type system. Using `null` causes a type error in practically any operation it is used in unless the user handles its presence. Constructs such as assertions are provided for this purpose.
+Sophia does not implement the object-oriented style of exception handling. Instead, exceptional operations return the value `null`. `null` represents an absence of data, and is not part of Sophia's type system. Using `null` causes a type error in practically any operation it is used in unless the user handles its presence. Constructs such as assertions are provided for this purpose.
 
 When the interpreter encounters an error condition, it immediately halts execution of the current routine and prints an error message. The exceptional routine then returns `null`. However, all other routines continue to execute as normal - an error will only cause a program to fail completely if it propagates all the way up to the initial routine. The user is encouraged to make use of assertions and the supervisor pattern to prevent uncontrolled cascading failures.
 
