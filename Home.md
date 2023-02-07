@@ -20,7 +20,7 @@ The most useful language is one that the user can make their own. Sophia support
 
 The Sophia 0.3.1 interpreter can be run in Python 3.9 or newer with the file `run.py` set as the start-up file. The interpreter imports only modules that are already available in the Python standard library; it is only known to work on Windows 10, but it should in theory function on Unix operating systems. The interpreter currently executes the file `test.sophia` found in the same directory.
 
-Alternatively, the interpreter is importable as a Python module. So long as the files are present in your working directory, a program such as the one below should execute. Make sure to use the `if __name__ == '__main__'` guard required by Python `multiprocessing` to ensure proper execution. The full documentation of the import hook varies between version and is therefore found in a version's language reference.
+Alternatively, the interpreter is importable as a Python module. So long as the files are present in your working directory, a program such as the one below should run. Make sure to use the `if __name__ == '__main__'` guard required by Python `multiprocessing` to ensure proper execution. The full documentation of the import hook varies between version and is therefore found in a version's language reference.
 
 ```
 import sophia
