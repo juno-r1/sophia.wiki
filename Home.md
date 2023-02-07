@@ -1,4 +1,4 @@
-# Sophia 0.3
+# Sophia 0.3.1
 
 Sophia is a high-level general-purpose procedural programming language oriented around the actor model. The language arose from the need for a consistent and extensible programming framework, as well as a desire to implement the actor model in a procedural paradigm. It is suitable for a large domain of applications, for beginner users who want to quickly write useful programs as well as experienced users who want to make use of the powerful capabilities of concurrency.
 
@@ -18,4 +18,14 @@ The most useful language is one that the user can make their own. Sophia support
 
 ## Installation
 
-The Sophia 0.3 interpreter can be run in Python 3.9 or newer with the file `sophia.py` set as the start-up file. The interpreter imports only modules that are available in the Python standard library; it is only known to work on Windows 10, but it should in theory function on Unix operating systems. The interpreter currently executes the file `test.sophia` found in the same directory.
+The Sophia 0.3.1 interpreter can be run in Python 3.9 or newer with the file `run.py` set as the start-up file. The interpreter imports only modules that are already available in the Python standard library; it is only known to work on Windows 10, but it should in theory function on Unix operating systems. The interpreter currently executes the file `test.sophia` found in the same directory.
+
+Alternatively, the interpreter is importable as a Python module. So long as the files are present in your working directory, a program such as the one below should execute. Make sure to use the `if __name__ == '__main__'` guard required by Python `multiprocessing` to ensure proper execution. The full documentation of the import hook varies between version and is therefore found in a version's language reference.
+
+```
+import sophia
+
+if __name__ == '__main__': # Ensure use of multiprocessing guard
+    runtime = sophia.runtime('test.sophia') # Interpreter object
+    result = runtime.run() # Return value of program is accessible in Python
+```
