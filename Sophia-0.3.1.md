@@ -49,7 +49,7 @@ Some statements have a statement “body” associated with them; the body must 
 ```
 for i in 0:10:1:
     if i % 2 = 0:
-        print(fib(i))
+        print(str.cast(fib(i)))
     else:
         continue
     print('!')
@@ -60,7 +60,7 @@ Here is the same program with indentation errors:
 ```
 for i in 0:10:1:
         if i % 2 = 0: // Cannot increase indent by more than 1
-        print(fib(i)) // Expected indent after statement
+        print(str.cast(fib(i))) // Expected indent after statement
     else:
     continue // Expected indent after statement
         print('!') // Unexpected indent
@@ -175,9 +175,9 @@ A sequence definition is written inside square brackets. Values in a sequence de
 The meta-statement is Sophia’s primary tool for meta-programming. It is written inside braces; the expression inside the braces must evaluate to `string`. When the interpreter encounters a meta-statement, it attempts to parse the string as a valid program and execute it accordingly.
 
 ```
-{‘for i in 0:10:1:’ | ‘\n\t’ | ‘print(i)’} // Meta-statement identical to the beneath code:
+{‘for i in 0:10:1:’ | ‘\n\t’ | ‘print(str.cast(i))’} // Meta-statement identical to the beneath code:
 for i in 0:10:1:
-    print(i)
+    print(str.cast(i))
 ```
 
 The meta-statement can also be used to emulate macro functionalities. It suffices to define a string (or a routine that returns a string) that will execute as desired and then invoke the meta-statement.
@@ -195,7 +195,7 @@ Operators are routines that perform an operation on 1 or 2 operands. They are co
 
 Arithmetic operators are valid for operands of type `number`. The return value of an arithmetic operator is automatically internally cast to an appropriate concrete subtype of `number`, attempting to match the type of the operands from left to right, but the actual return type of the operator is still `number`.
 
-Sophia does not implement a specific division-by-zero error. Instead, passing a divisor that evaluates to 0 causes the division and modulo operators to return `null`, causing a type error.
+Sophia does not implement a specific division-by-zero error. Instead, passing in a divisor that evaluates to 0 causes the division and modulo operators to return `null`, causing a type error.
 
 In order to be able to implement user-defined operators, it is necessary for all unary operators to have the highest precedence of operators. **Note that this means that negation takes precedence over exponentiation.**
 
@@ -269,7 +269,7 @@ a(x, y) // Comma operator for arguments
 [x: y] // Colon operator for key-value pair
 [x:y:z] // Colon operator for a list of numbers of every zth element from x to y inclusive
 for i in x:y:z: // Colon operator for a slice of every zth number from x to y inclusive
-    print(i)
+    print(str.cast(i))
 ```
 
 ### 3.2.6. Subscription
@@ -292,7 +292,7 @@ A function call calls a function with 0 or more arguments. Arguments are comma-s
 
 When a function is called, a new process is spawned and a new namespace is created. The arguments are checked for type and bound to their parameters - the parameter names are reserved and cannot be assigned to. The body of the function's definition is then executed.
 
-By default, function calls are evaluated eagerly. This means that the calling routine waits for the result of the called routine. However, when the bind operator is used, the function call returns a future immediately and executes asynchronously. The future has the type `process`.
+By default, function calls execute synchronously. This means that the calling routine waits for the return value of the called routine. However, when the bind operator is used, the function call returns a future immediately and executes asynchronously. The future has the type `process`.
 
 ```
 num x (num n):
@@ -301,7 +301,7 @@ num x (num n):
 
 num a: x(1) // Blocks immediately; executes synchronously
 process a <- x(1) // Returns future; executes asynchronously
-print(*a) // Blocks to await return value
+return *a // Blocks to await return value
 ```
 
 Sophia does not currently implement tail call optimisation due to the added complexity of asynchronicity in implementation.
@@ -312,10 +312,10 @@ Type operations are functions that are applied to a name of a given type. The va
 
 ```
 list a: [1, 2, 3]
-print(a.length()) // Prints 3
+return a.length() // Returns 3
 ```
 
-A name can access the type operations of its bound type and all of its supertypes. Type operations can *only* be called on bound names; they cannot be called on unbound values.
+A name can access the type operations of its bound type and all of its supertypes. Type operations can *only* be called on bound names; they cannot be called on unbound values because the type of an unbound value is unknown.
 
 ### 3.2.8. Routine operators
 
@@ -352,7 +352,7 @@ num x ():
 
 a <- x() // Binds an instance of x to a
 1 -> a // Sends a value to routine a
-print(*a) // Resolves a and prints its return value
+return *a // Resolves a and returns its return value
 ```
 
 ## 3.3. Operator precedence
@@ -395,16 +395,16 @@ Sophia has two keywords that constitute statements; both affect the control flow
 
 ```
 while true:
-    print(1) // Prints 1 forever
+    print('a') // Prints a forever
     continue
-    print(2) // Never prints 2
+    print('b') // Never prints b
 
 while true:
-    print(1) // Prints 1 once
+    print('a') // Prints a once
     break
-    print(2) // Never prints 2
+    print('b') // Never prints b
 else:
-    print(3) // Prints 3
+    print('c') // Prints c
 ```
 
 ## 4.3. Assignment
@@ -431,7 +431,7 @@ num x ():
 
     return 1 // Returns 1 and checks its type
 
-print(x()) // Prints 1 
+return x() // Returns 1 
 ```
 
 Type routines are expected to return either the cast value on a success or `null` on a failure. Using a return statement in a type definition will cause the returned value to be interpreted as a valid value of the given type regardless of whether it actually conforms to its constraints. This is not the expected behaviour for a type; only do this if this behaviour is useful.
@@ -457,7 +457,7 @@ The linked module is of the type `process` and uses the process interface. The b
 // Module "main.sophia"
 link x // Links x.sophia
 1 -> x // Sends value to x
-print(*x) // Prints 1
+return *x // Returns 1
 ```
 ```
 // Module "x.sophia"
@@ -474,11 +474,11 @@ The if statement is a structure for conditional control. The head takes an expre
 
 ```
 if false:
-    print(0) // Passed
+    return 0 // Passed
 else if true:
-    print(1) // Prints 1
+    return 1 // Returns 1
 else:
-    print(2) // Passed
+    return 2 // Passed
 ```
 
 ## 5.2. While statement
@@ -499,24 +499,34 @@ The for statement iterates over a sequence. The head takes a name - the loop ind
 ```
 list a: [1, 2, 3]
 for i in a:
-    print(i) // Prints 1, then 2, then 3
+    print(str.cast(i)) // Prints 1, then 2, then 3
 ```
 
 The loop index is not a reserved name. The user is free to rebind it, but the bound value will be lost at the start of the next iteration.
 
 ## 5.4. Assertion
 
-An assertion is a structure that asserts the existence and type of a set of names. The head checks from left to right that the value bound to each specified name is not `null` and is of the specified type. If every check succeeds, the body is executed. If any check fails, the else statement (if present) is executed.
+An assertion is a structure that asserts the validity of a set of axioms. The head checks from left to right that each specified operation does not evaluate to `null` or cause an error condition. Assertions can check:
+* The existence and type of a name.
+* The validity of a sequence index.
+* The return value of an operation.
+If every check succeeds, the body is executed. If any check fails, the else statement (if present) is executed.
 
 ```
 x: [1, 2, 3]
-assert list x:
-    print(x.length()) // Prints 3
+assert list x, x[2]:
+    return x[2] // Returns 3
 else:
-    print('!') // Would print ! if x was not a list
+    return 0
+
+x: [1, 2]
+assert list x, x[2]: // Catches out-of-bounds error
+    return x[2]
+else:
+    return 0 // Returns 0
 ```
 
-Since routines that end unexpectedly or end without explicitly returning return `null`, the use of an assertion when resolving a bound routine can implement the supervisor pattern for the current routine. Take this somewhat contrived example:
+Since routines that end with an error condition or end without explicitly returning return `null`, the use of an assertion when resolving a bound routine can implement the supervisor pattern for the current routine. Take this somewhat contrived example:
 
 ```
 num nullable (num n):
@@ -527,8 +537,8 @@ num nullable (num n):
         return null
 
 process x <- nullable(-1)
-assert *x:
-    a: *x // Would throw an error if executed
+assert *x: // Catches null return
+    a: *x
 else:
     print('?') // Prints ?
 ```
@@ -548,7 +558,7 @@ num x (num y, num z):
 
     return y + z
 
-print(x(1, 2)) // Prints 3
+return x(1, 2) // Returns 3
 ```
 
 ## 5.6. Operator definition
@@ -563,7 +573,7 @@ num ++ (num x):
     return x + 1
 
 a: 1
-print(++a) // Prints 2
+return ++a // Returns 2
 ```
 
 ## 5.7. Type definition
@@ -579,7 +589,7 @@ type a: // Alias of untyped
 
     null
 
-type b extends int: // Alias of int
+type b extends int: // Alias of integer
 
     null
 
@@ -593,7 +603,7 @@ type even extends int:
         return even / 2
 
 even a: 2 // Succeeds
-print(a.halve()) // Prints 1
+print(str.cast(a.halve())) // Prints 1
 even b: 1 // Throws error
 ```
 
@@ -601,7 +611,7 @@ When a value is checked for type, a stack of supertypes is generated, ending wit
 
 ### 5.7.1. Constraints
 
-Constraints are structures used in type definitions that test properties of the execution environment. The head is empty, and the body consists of one or more expressions that evaluate to `boolean`. If all of the expressions evaluate to `true`, the type check continues. If any of the expressions evaluate to `false`, the type check fails.
+Constraints are structures used in type definitions that test properties of the execution environment in order to apply constraints on the type. The head is empty, and the body consists of one or more expressions that evaluate to `boolean`. If all of the expressions evaluate to `true`, the type check continues. If any of the expressions evaluate to `false`, the type check fails.
 
 ```
 constraint:
@@ -614,21 +624,21 @@ constraint:
 
 This section describes Sophia's standard library. Sophia's base functionality is derived entirely from its built-in types, their type operations, and a few built-in functions that make calls to the underlying architecture. Sophia's built-in operators are not described in this section because they have already been extensively described in 3.2.
 
-Functions are listed with their return type and the types of their (unnamed) parameters. If a function can return `null`, even if it isn't intended to, its return type is listed as `null`. Types are listed with their supertype and alias, if one exists.
+Functions are listed with their return type and the types of their (unnamed) parameters. Types are listed with their supertype and alias, if one exists.
 
 ## 6.1. Built-in functions
 
-`null print (untyped, ..., untyped)`
+`bool print (string)`
 
-Converts all arguments to strings, then writes the strings to standard output separated by spaces and followed by a newline.
+Writes the string to standard output followed by a newline, then returns `true` to indicate success.
 
 `string input (string)`
 
 Writes a string to standard output, reads the user's input from standard input, and returns the input as a string.
 
-`null error (string)`
+`untyped error (string)`
 
-Invokes the error protocol for the current routine. The optional string argument is an error message that can be written to standard error.
+Invokes the error protocol for the current routine. This is done by returning `null`, therefore failing its own type check on purpose. The optional string argument is an error message that can be written to standard error.
 
 ## 6.2. Built-in types
 
@@ -658,7 +668,7 @@ The type of all routines. Values of this type can have processes spawned from th
 
 Type type. Values of this type are valid targets for type checking and can define type operations. This is the type of all built-in types and all user-defined types.
 
-`null type.cast (untyped)`
+`untyped type.cast (untyped)`
 
 Performs a type conversion to the desired type and returns the converted value or throws an error. This operation can only be called on concrete data types that are subtypes of `value` or `sequence`. Attempting to call this operation on unsupported types throws an error.
 
@@ -666,7 +676,7 @@ Performs a type conversion to the desired type and returns the converted value o
 
 `extends routine`
 
-Operator type. Values of this type can be called using operator syntax.
+Operator type. Values of this type can be called using operator notation.
 
 ### function
 
@@ -686,13 +696,13 @@ Value type. This type represents singular data elements.
 
 Boolean type. Values of this type are valid operands for logical operators.
 
-Sophia has no concept of "truthiness" - conditional statements and logical operators *must* take Booleans or expressions that evaluate to Booleans. Booleans are not interoperable with numbers; conversion is required to use one as the other. This type does not include `null`.
+Sophia has no concept of "truthiness" - conditional statements and logical operators *must* take Booleans or expressions that evaluate to Booleans. Booleans are not interoperable with numbers; conversion is required to use one as the other.
 
 ### number
 
 `extends value (alias: num)`
 
-Number type. Values of this type are valid operands for arithmetic operators. Operators that return values of this type implement a data type of one of this type's subtypes.
+Number type. Values of this type are valid operands for arithmetic operators. Values of this type and all of its subtypes are typed not by their underlying representation but by their mathematical properties.
 
 ### integer
 
@@ -712,13 +722,7 @@ Some operations, such as exponentiation, should return irrational numbers but ar
 
 `extends untyped`
 
-Iterable type. Values of this type support iteration, such as in for statements, but do not necessarily support operations that `sequence` does.
-
-### slice
-
-`extends iterable`
-
-Slice type. This type represents a range of integers that is lazily evaluated upon iteration. Slices cannot be accessed by subscription or slicing.
+Iterable type. Values of this type support iteration, such as in for statements, but do not necessarily support operations that `sequence` does, such as subscription.
 
 ### sequence
 
@@ -728,7 +732,7 @@ Sequence type. This type represents sequence data structures. Sequences contain 
 
 `integer sequence.length ()`
 
-Returns the length of a sequence as an integer. The indices accessible in a list or string are greater than or equal to 0 and less than this value.
+Returns the length of a sequence as an integer. The indices accessible in a list or string are greater than or equal to the negative of this value and less than this value.
 
 ### string
 
@@ -747,3 +751,40 @@ List type. This type represents the list data structure, though because of the i
 `extends sequence`
 
 Record type. This type represents the record data structure. Records are ordered by order of insertion. Slicing a record returns another record composed of the nth entries in the original. Iterating over a record yields its keys but not its values.
+
+### slice
+
+`extends sequence`
+
+Slice type. This type represents a range of integers that is lazily evaluated upon iteration. Subscription is performed by calculating the value of the integer at the given position using the slice's indices.
+
+`slice slice.reverse ()`
+
+Returns a slice containing the same numbers in reverse order.
+
+# 7. Implementation
+
+In addition to the language specification already given, Sophia must be accessible and interactive in its implementation language. The user must be able to invoke an instance of the interpreter and capture the return value of the initial module as if by a function call in the implementation language. An instance of the interpreter must only be executable once, in order to prevent problems with uncleared memory.
+
+## 7.1. Python implementation
+
+An example of this requirement is provided using the Python implementation.
+
+```
+import sophia
+
+if __name__ == '__main__':
+    runtime = sophia.runtime('test.sophia')
+    result = runtime.run()
+```
+
+In this implementation, Sophia is accessible as an importable Python module. It is necessary to guard any execution of Sophia using `if __name__ == '__main__'` to fulfil the requirement that Python `multiprocessing` has to prevent an infinite import loop.
+
+The Sophia runtime is accessible using the `sophia.runtime` object as an interface. The object takes a file name and a variable number of flags as arguments and returns an instance of the interpreter. The available flags are as follows:
+* `debug_namespace` prints the namespace of any executed module upon termination.
+* `debug_task` prints the path that the execution loop takes through the parse tree.
+* `debug_tree` prints a detailed parse tree of any executed module.
+* `profile` prints a program's performance profile.
+* `suppress` suppresses error messages.
+
+The interpreter is started by calling `runtime.run()`. This method returns the return value of the initial module. It can only be called once; the interpreter ends by closing its task pool, and any subsequent call encounters the closed pool and raises an exception.
