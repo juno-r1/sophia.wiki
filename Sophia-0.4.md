@@ -678,7 +678,7 @@ constraint:
     x in y
 ```
 
-## 5.9. Interfaces
+## 5.9. Interface definition
 
 An interface definition defines a user-defined interface.
 
