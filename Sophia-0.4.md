@@ -890,8 +890,8 @@ The interpreter is started by calling `runtime.run()`. This method returns the r
 
 ## 7.2. Harmonia test suite
 
-The Harmonia test suite is a tool bundled with implementations of Sophia that replicate the requirements of this specification in the form of a test suite. The implementation must pass every test in the test suite to be a valid implementation of Sophia.
+The Harmonia test suite is a tool bundled with implementations of Sophia that replicates the specification requirements of this reference. The implementation must pass every test in the test suite to be a valid implementation of Sophia.
 
 The mechanism that runs the test suite uses the implementation hook to test return values from various tests. The mechanism can be any program that correctly implements the test suite, but the test suite is a strictly defined set of Sophia programs.
 
-The tests do not have to perform the validation in the order of the specification. There are some constructs that must be established to be functional before others. For example, the test suite first tests that the return statement works so that it is able to rely on the implementation hook when performing the rest of the tests.
+The tests do not perform the validation in the order of the specification. There are some constructs that must be established to be functional before others. For example, the test suite first tests that the return statement works so that it is able to rely on the implementation hook when performing the rest of the tests.
