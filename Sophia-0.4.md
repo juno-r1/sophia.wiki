@@ -537,6 +537,7 @@ An assertion is a structure that asserts the validity of a set of axioms. The he
 * The existence and type of a name.
 * The validity of a sequence index.
 * The return value of an operation.
+
 If every check succeeds, the body is executed. If any check fails, the else statement (if present) is executed.
 
 ```
