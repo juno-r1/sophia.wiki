@@ -612,17 +612,20 @@ When an event definition is executed, a new routine is created. The parameters d
 Subsequently, whenever a message is sent to the event, the body of the event definition is executed. The event's namespace is persistent throughout the event's lifetime. The return statement ends the current iteration of an event, but the event remains active and its most recent return value is accessible using the resolution operator. Events process received messages one at a time and preserve the order in which they were received.
 
 ```
-num x awaits num y:
+num increment awaits num x:
 
-    start with num z:
+    start with num y:
 
-        return z
+        num z: y
+        return y
 
-    return y + z
+    num z: z + x
+    return z
 
-a <- x(1)
-print(str.cast(*a)) // Prints 1
-return *(2 -> a) // Returns 3
+x <- increment(1)
+print(str.cast(*x)) // Prints 1
+num b: *(2 -> x) // b = 3
+return *(3 -> x) // Returns 6
 ```
 
 ### 5.7.1. Initials
