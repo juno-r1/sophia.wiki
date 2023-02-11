@@ -329,17 +329,19 @@ The routine operators operate on active routines. Using these four operators is 
 
 The bind operator `<-` binds a future to a name, where it is known as a "bound routine" or "bound process" - as compared to an "unbound routine", which is an active process that cannot be referenced by name. This operator can be used to take advantage of the lazy evaluation of function calls and bind an instance of a function to a name. Bound routines are of the type `process`.
 
-The bind operator constitutes an expression, which allows it to be used in assert statements. If the bind operator receives an operand that is not a process, it functions identically to assignment.
+The bind operator constitutes an expression, which allows it to be used in assertions. It returns the process that was bound, allowing it to be chained with other operations that take processes as arguments.
 
 #### 3.2.8.2. Send operator
 
 The send operator `->` sends a message to a bound routine. A routine has a message queue that it can receive data from - in Sophia, this is done using the following operator. So long as a bound routine's name is known in the current routine, a message can be sent to it. A message can consist of any value *or* `null`.
 
+The send operator returns the process that the message is addressed to, allowing it to be chained with other operations that take processes as arguments.
+
 #### 3.2.8.3. Receive operator
 
 The receive operator `>` reads a message from the current routine's message queue and binds it to a name. If there are no messages in the queue, the routine blocks until a message is received.
 
-Unlike assignment, the receive operator constitutes an expression, which allows it to be used in assert statements.
+The receive operator returns the received message, allowing it to be used in assertions.
 
 #### 3.2.8.4. Resolution operator
 
