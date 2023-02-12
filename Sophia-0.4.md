@@ -242,7 +242,7 @@ The built-in logical operators follow below:
 
 ### 3.2.4. Sequence operators
 
-Arithmetic operators are valid for operands of type `sequence`. For the intersection and union operators, both operands must be of the same concrete type - for example, a string and a list cannot be concatenated.
+Sequence operators are valid for operands of type `sequence`. For the intersection and union operators, both operands must be of the same concrete type - for example, a string and a list cannot be concatenated.
 
 The intersection operator filters one sequence to the values in another. It returns a sequence that is the set of values in the 1st operand that are also in the 2nd operand. The intersection operator is not commutative.
 
